@@ -13,7 +13,6 @@ from urllib.parse import urlsplit
 import requests
 from bs4 import BeautifulSoup
 
-
 SEED_PATH = Path("seed_organizations.csv")
 OUTPUT_PATH = Path("enriched_fields.csv")
 SELECTED_IDS = (
@@ -357,8 +356,12 @@ def check_output_path(path=OUTPUT_PATH, overwrite=False):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Enrich 12 seed organizations with field-level provenance")
-    parser.add_argument("--overwrite", action="store_true", help="replace enriched_fields.csv if it exists")
+    parser = argparse.ArgumentParser(
+        description="Enrich 12 seed organizations with field-level provenance"
+    )
+    parser.add_argument(
+        "--overwrite", action="store_true", help="replace enriched_fields.csv if it exists"
+    )
     args = parser.parse_args()
 
     try:
