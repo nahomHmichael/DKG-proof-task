@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "record-enrichment"
+version = "0.1.0"
+description = "Evidence-backed record enrichment with deterministic decisions and replay"
+requires-python = ">=3.12,<3.14"
+dependencies = ["pydantic>=2.10,<3", "beautifulsoup4>=4.12,<5", "httpx>=0.28,<1", "httpcore>=1,<2", "pycountry>=24.6", "typer>=0.15,<1", "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "requests>=2.32,<3"]
+
+[project.optional-dependencies]
+live = ["google-genai>=1,<3"]
+telemetry = ["opentelemetry-api>=1.30,<2", "opentelemetry-sdk>=1.30,<2"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.11,<1", "build>=1.2,<2"]
+
+[project.scripts]
+enrich = "record_enrichment.cli:app"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+
+[tool.ruff]
+line-length = 100
+exclude = [".superpowers"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
