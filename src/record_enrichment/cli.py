@@ -141,3 +141,26 @@ def verify(directory: Path) -> None:
         typer.echo("Verification failed: " + ", ".join(errors), err=True)
         raise typer.Exit(1)
     typer.echo("Evidence verified")
+
+
+@app.command()
+def review(
+    directory: Path,
+    record_id: str,
+    field: str,
+    expected_version: int = typer.Option(...),
+    verdict: str = typer.Option(...),
+    reviewer: str = typer.Option(...),
+    reason: str = typer.Option(...),
+) -> None:
+    """Record an operator decision for a pending proposal."""
+    from .review import review_decision
+
+    try:
+        event = review_decision(
+            directory, record_id, field, expected_version, verdict, reviewer, reason
+        )
+    except (ValueError, sqlite3.Error) as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
+    typer.echo(json.dumps(event))
