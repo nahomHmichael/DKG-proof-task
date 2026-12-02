@@ -60,3 +60,18 @@ That would allow a stronger six-month audit question to be answered: not only "w
 
 I deliberately did not add that persistence layer to the proof task because the requested scope was twelve records in time bounded manner. The current implementation captures the field-level evidence and write semantics directly requested by the exercise while leaving a clear path toward immutable, replayable production lineage.
 
+
+## Offline evidence demo
+
+The example uses synthetic organizations and fixture responses. It needs no API key.
+
+```powershell
+uv sync --frozen
+$run = uv run enrich run --input data/sample/seed.csv --replay data/sample/replay.json
+uv run enrich verify $run
+```
+
+Open the run's `decisions.json` to see a proposed founding-year correction
+awaiting review and a headquarters claim rejected because the source only
+mentions an office. The manifest links the inputs, source snapshots, fixture
+responses, and decisions by SHA-256.

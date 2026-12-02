@@ -1,0 +1,26 @@
+{
+  "a": {
+    "html": "<main><p>Founded in 2000. We build instruments.</p></main>",
+    "response": {
+      "description": "We build instruments.",
+      "description_evidence": "We build instruments.",
+      "founded_year": "2000",
+      "founded_year_evidence": "Founded in 2000.",
+      "hq_country": null,
+      "hq_country_evidence": null
+    },
+    "source_sha256": "b857b5295794d58bbd2e78139bfaed0ba9cc068e18b0db0c3116417fda069716"
+  },
+  "b": {
+    "html": "<main><p>We have an office in Canada.</p></main>",
+    "response": {
+      "description": null,
+      "description_evidence": null,
+      "founded_year": null,
+      "founded_year_evidence": null,
+      "hq_country": "Canada",
+      "hq_country_evidence": "We have an office in Canada."
+    },
+    "source_sha256": "9e88dd334eb30b4656cb0f038d2f36aa690209d63dceddca0473a02fdd32e729"
+  }
+}
