@@ -164,3 +164,11 @@ def review(
         typer.echo(str(exc), err=True)
         raise typer.Exit(1) from None
     typer.echo(json.dumps(event))
+
+
+@app.command()
+def export(directory: Path) -> None:
+    """Print final field values as JSON."""
+    from .exports import final_values
+
+    typer.echo(json.dumps(final_values(directory), indent=2))
