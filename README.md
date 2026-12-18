@@ -24,7 +24,7 @@ uv run --frozen enrich evaluate $run --labels data/sample/labels.json
 uv run --frozen enrich export $run
 ```
 
-The two synthetic organizations exercise six decisions. All six matched the labels, including four abstentions. Both proposed values have exact source spans. The Canada office claim provides insufficient evidence of headquarters. These examples check policy behavior only.
+[View the sample quality report](docs/sample-quality.json). The two synthetic organizations exercise six decisions. All six matched the labels, including four abstentions. Both proposed values have exact source spans. The Canada office claim provides insufficient evidence of headquarters. These examples check policy behavior only.
 
 Each label is an array of record ID, field, supported value (empty for abstention), action and review state. Evaluation scores the original decisions before review. Pending corrections count as proposals. Precision divides exact matches on nonempty values by proposals. Recall divides those matches by expected nonempty values. Undefined ratios are JSON null. A mismatched action, review state, value or quote span returns exit code 1. Invalid input or failed integrity checks return 2.
 

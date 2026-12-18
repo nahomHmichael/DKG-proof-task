@@ -59,5 +59,3 @@ For a production system I would extend the lineage model with:
 That would allow a stronger six-month audit question to be answered: not only "where did this value come from?" but also "can I reconstruct exactly which source content, code, model configuration, and input dataset produced this decision?"
 
 I deliberately did not add that persistence layer to the proof task because the requested scope was twelve records in time bounded manner. The current implementation captures the field-level evidence and write semantics directly requested by the exercise while leaving a clear path toward immutable, replayable production lineage.
-
-

@@ -1,0 +1,32 @@
+{
+  "accuracy": 1.0,
+  "correct": 6,
+  "fields": {
+    "description": {
+      "expected": 1,
+      "matched": 1,
+      "precision": 1.0,
+      "proposed": 1,
+      "recall": 1.0
+    },
+    "founded_year": {
+      "expected": 1,
+      "matched": 1,
+      "precision": 1.0,
+      "proposed": 1,
+      "recall": 1.0
+    },
+    "hq_country": {
+      "expected": 0,
+      "matched": 0,
+      "precision": null,
+      "proposed": 0,
+      "recall": null
+    }
+  },
+  "passed": true,
+  "policy": "v2",
+  "proposals": 2,
+  "total": 6,
+  "valid_spans": 2
+}
