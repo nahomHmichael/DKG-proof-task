@@ -172,3 +172,18 @@ def export(directory: Path) -> None:
     from .exports import final_values
 
     typer.echo(json.dumps(final_values(directory), indent=2))
+
+
+@app.command()
+def evaluate(directory: Path, labels: Path = typer.Option(...)) -> None:
+    """Compare verified replay decisions with labeled expectations."""
+    from .evaluation import evaluate as score
+
+    try:
+        report = score(directory, labels)
+    except (OSError, KeyError, TypeError, ValueError, AttributeError) as exc:
+        typer.echo(f"Invalid run or labels: {exc}", err=True)
+        raise typer.Exit(2) from None
+    typer.echo(json.dumps(report, indent=2, sort_keys=True))
+    if not report["passed"]:
+        raise typer.Exit(1)

@@ -1,0 +1,8 @@
+[
+  ["a","founded_year","2000","UPDATED","pending"],
+  ["a","hq_country","","LEFT_ALONE","not_required"],
+  ["a","description","We build instruments.","INSERTED","accepted"],
+  ["b","founded_year","","LEFT_ALONE","not_required"],
+  ["b","hq_country","","LEFT_ALONE","not_required"],
+  ["b","description","","LEFT_ALONE","not_required"]
+]

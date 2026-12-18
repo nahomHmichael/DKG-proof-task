@@ -1,0 +1,30 @@
+name: Evidence quality
+on: [push, pull_request]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --python 3.12
+      - run: uv run --frozen ruff check src tests
+      - run: uv run --frozen pytest -q
+      - name: Verify synthetic evidence and score decisions
+        run: |
+          run=$(uv run --frozen enrich run --input data/sample/seed.csv --replay data/sample/replay.json)
+          uv run --frozen enrich verify "$run"
+          uv run --frozen enrich evaluate "$run" --labels data/sample/labels.json > quality.json
+          uv run --frozen enrich export "$run" > /dev/null
+      - name: Save verified demo output
+        uses: actions/upload-artifact@v4
+        with:
+          name: dkg-demo
+          path: quality.json
+          if-no-files-found: error
+          retention-days: 7
