@@ -1,0 +1,52 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evidence review</title><style>
+body{background:#f2f5f3;color:#123438;max-width:960px;padding:4vw;margin:auto;font:16px/1.55 system-ui}
+header,article{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+h1{font:normal clamp(38px,5vw,64px) Georgia;margin:32px 0 0}h2{font-size:18px;margin:0}
+article{border-top:1px solid #d0dbd8;padding:20px;background:white}article>div{flex:1;min-width:min(250px,100%)}
+button,input{font:inherit;padding:10px;border-radius:6px;border:1px solid #aac4bc;max-width:100%;box-sizing:border-box}
+button{cursor:pointer;background:#106b59;color:white;padding-inline:16px}button+button{background:white;color:#184d43;margin-left:8px}
+small{color:#45635c}output{display:block;margin:20px 0}input{width:100%;margin:8px 0 14px}blockquote{margin:12px 0;padding-left:14px;border-left:3px solid #61c4a6}
+</style><header><b id="mode"></b><button id="download">Export final JSON</button></header>
+<h1>Evidence review</h1><p>Compare each proposed change with its source. Your decisions apply to this synthetic run only.</p>
+<output id="message" role="status"></output><main></main>
+<script>
+const run=__RUN__,base='/api/runs/'+run.id;
+const msg=document.querySelector('output');
+document.querySelector('#mode').textContent=run.mode+' / '+run.id.slice(0,8);
+async function api(path,payload){
+ const response=await fetch(base+path,{method:payload?'POST':'GET',headers:{Authorization:'Bearer '+run.token,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+ if(!response.ok)throw Error('Request failed ('+response.status+'). Reload to check the current version.');
+ return response.json()
+}
+function node(parent,tag,text){
+ const element=document.createElement(tag);element.textContent=text;parent.append(element);return element
+}
+async function render(){
+ const values=await api('/final-values'),main=document.querySelector('main');main.replaceChildren();
+ for(const r of run.rows){
+ const item=node(main,'article',''),info=node(item,'div','');
+ node(info,'small',r.organization_name+' / '+r.field_name);
+ node(info,'h2',(r.old_value||'Empty')+' → '+(r.new_value||'No proposal'));
+ if(r.evidence)node(info,'blockquote',r.evidence);
+ node(info,'small',r.decision_reason);
+ const actions=node(item,'div','');
+ const current=values.find(v=>v.record_id===r.record_id)[r.field_name];
+ node(actions,'b','Final value · '+(current||'Empty'));
+ if(r.review_status==='pending'){
+ const saved=await api('/records/'+r.record_id+'/reviews/'+r.field_name);
+ if(saved.verdict){node(actions,'p',saved.verdict+' · '+saved.reason);continue}
+ const input=node(node(actions,'label','Review reason'),'input','');input.maxLength=2000;
+ for(const verdict of ['accepted','rejected']){
+ const button=node(actions,'button',verdict==='accepted'?'Accept':'Reject');
+ button.onclick=async()=>{
+ if(!input.value.trim()){msg.textContent='Enter a review reason.';input.focus();return}
+ try{await api('/records/'+r.record_id+'/reviews/'+r.field_name,{expected_version:r.version,reviewer:'local-demo',reason:input.value.trim(),verdict});msg.textContent='Decision saved.';await render()}catch(e){msg.textContent=e.message}
+ }
+ }
+ }
+ }
+}
+document.querySelector('#download').onclick=async()=>{try{const rows=await api('/final-values'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));a.download='final-values.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}catch(e){msg.textContent=e.message}};
+render().catch(e=>msg.textContent=e.message)
+</script></html>

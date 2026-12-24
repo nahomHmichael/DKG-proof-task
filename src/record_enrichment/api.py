@@ -1,5 +1,8 @@
+import json
 import os
 import secrets
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 from uuid import UUID
 
@@ -48,6 +51,19 @@ def create_app(root: Path, token: str) -> FastAPI:
     @app.get("/runs/{run_id}/final-values")
     def export(run_id: UUID):
         return final_values(completed(run_id))
+
+    @app.get("/runs/{run_id}/records/{record_id}/reviews/{field}")
+    def current_review(run_id: UUID, record_id: str, field: str):
+        path = completed(run_id) / "progress.sqlite"
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)) as db:
+            if not db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='reviews'"
+            ).fetchone():
+                return {}
+            row = db.execute(
+                "SELECT event FROM reviews WHERE record_id=? AND field=?", (record_id, field)
+            ).fetchone()
+            return json.loads(row[0]) if row else {}
 
     @app.post("/runs/{run_id}/records/{record_id}/reviews/{field}")
     def review(run_id: UUID, record_id: str, field: str, body: ReviewRequest):

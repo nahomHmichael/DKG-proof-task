@@ -44,3 +44,9 @@ Repeat submissions with a stale version fail. To recover from interruption, reru
 Set ENRICH_OPERATOR_TOKEN to a private random value in the process environment. Start the service with `uv run --frozen uvicorn record_enrichment.api:from_environment --factory --host 127.0.0.1`. Send the token as a Bearer credential. The API supports GET /health, GET /runs/{run_id}/final-values and POST /runs/{run_id}/records/{record_id}/reviews/{field}. See [request tests](tests/test_operator_api.py).
 
 Run `uv run --frozen pytest -q` for the offline suite. The [original proof](docs/original-proof.md) describes a separate live script and its historical results. Keep the original data and run artifacts private pending publication review.
+
+## Browser review console
+
+Run `uv run --frozen python console.py` and open http://127.0.0.1:8787. Each start creates a new isolated synthetic run. Accept or reject a proposed correction with a reason. Reload to see the saved decision or export the final values as JSON. The local server issues a session token to visitors on loopback. Use on a trusted workstation only.
+
+For fresh extraction from the same two synthetic HTML samples, pass `--model MODEL_NAME` with an installed Ollama model supporting structured output on 127.0.0.1 port 11434. The console captures and validates the model responses, then replays them through the policy engine. No external websites are fetched. Local model outputs can differ from the regression fixture.
